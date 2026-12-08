@@ -1319,6 +1319,1164 @@
         "x": 0,
         "y": 27
       },
+      "id": 634,
+      "panels": [],
+      "title": "Overload protection",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Overload protection mode of each pod. DRY_RUN (the default) only reports what each limit would do; ENFORCE applies the limits. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "mappings": [],
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 0,
+        "y": 28
+      },
+      "id": 635,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "count by (pod) (gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\", dry_run=\"true\"})",
+          "instant": true,
+          "legendFormat": "{{pod}} DRY_RUN",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "count by (pod) (gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\", dry_run!=\"true\"})",
+          "instant": true,
+          "legendFormat": "{{pod}} ENFORCE",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Mode",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Client connections each Gateway pod accepted per second, per listener. The limits apply per pod. In ENFORCE the connection limits cap this rate; to size a limit, read it in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "cps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 4,
+        "y": 28
+      },
+      "id": 636,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod, listener) (rate(gateway_downstream_connections_total{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{pod}} {{listener}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Downstream connection rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Client connections open now on each Gateway pod, per listener. maxConnections applies per pod: in ENFORCE a pod stays at it while it pauses accepting. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 28
+      },
+      "id": 637,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod, listener) (gateway_downstream_connections_active{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "{{pod}} {{listener}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Downstream connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Kafka requests each Gateway pod received per second. The request-rate limits apply per pod. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      },
+      "id": 638,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(gateway_thread_request_received_total{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{pod}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Requests received (/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Worst pod. CPU is of the container CPU limit, or of the node without one. Heap is the old generation used over its maximum. Files is open over maximum file descriptors. Size the limits below about 70%. Container memory: see Stacked Memory Usage per pod. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.7
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      },
+      "id": 639,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max(process_cpu_usage{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "CPU",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max(sum by (pod) (jvm_memory_used_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen|Tenured Gen\"}) / sum by (pod) (jvm_memory_max_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen|Tenured Gen\"}))",
+          "instant": false,
+          "legendFormat": "heap (old gen)",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max(process_files_open_files{job=\"$job\", pod=~\"$pod\"} / process_files_max_files{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "files",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Resource use",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections maxConnections would have refused; they were served. Shutdown is a rolling restart, not load shedding. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "cps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 44
+      },
+      "id": 640,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope, reason) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", scope!=\"shutdown\", dry_run!=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "rejected {{listener}} {{scope}} {{reason}}",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope, reason) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "over the limit (dry run) {{listener}} {{scope}} {{reason}}",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", scope=\"shutdown\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "shutdown {{listener}}",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Connections rejected (/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. DRY_RUN only: connections over a connection rate limit, which Gateway served at once. In ENFORCE see Accept paused and Connections held before serving. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "cps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 44
+      },
+      "id": 641,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{listener}} {{scope}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Connections over the rate (/s, dry run)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Longest pause, per listener and reason, among the pauses that ended in the last few minutes. A pause is recorded when it ends: a pause still running shows as Downstream connections at maxConnections. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 52
+      },
+      "id": 642,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max by (listener, reason) (max_over_time(gateway_downstream_connections_accept_paused_seconds_max{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{listener}} {{reason}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Accept paused (longest pause)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. ENFORCE only. Held for the rate: average number of accepted connections held, unread, before Gateway serves them. Held now: connections held, unread, at scrape time, before Gateway serves them or closes them (over maxConnections); short holds are missed. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 52
+      },
+      "id": 643,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_sum{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "held for the rate (avg) {{listener}} {{scope}}",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope) (gateway_downstream_connections_throttled{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "held now {{listener}} {{scope}}",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Connections held",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Client connections Gateway is not reading now, by reason: pending_requests (Gateway is behind), request_rate (over a request-rate limit), client_throttle (honouring a broker throttle). A connection held for two reasons counts in both. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 60
+      },
+      "id": 644,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (reason) (gateway_downstream_connections_muted{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "{{reason}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Connections not read",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. How long a client connection stays unread on average, by reason. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 60
+      },
+      "id": 645,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\"}[$__rate_interval])) / sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{reason}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Average hold by reason",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). 0 unless a per-IP connection rate is set. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 60
+      },
+      "id": 646,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max(gateway_downstream_connections_tracked_ips{job=\"$job\", pod=~\"$pod\"})",
+          "instant": false,
+          "legendFormat": "tracked IPs",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Tracked IPs",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. ENFORCE only: average number of client connections whose reads are stopped by a request-rate limit, by scope (connection or global). Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 68
+      },
+      "id": 647,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (scope) (rate(gateway_request_rate_limit_seconds_sum{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{scope}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Connections held by a request rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Gateway 3.24 or later. DRY_RUN only: requests over a request-rate limit, by scope. Gateway served them without stopping reads. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 68
+      },
+      "id": 648,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (scope) (rate(gateway_request_rate_limit_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{scope}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Requests over the limit (/s, dry run)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 76
+      },
       "id": 521,
       "panels": [],
       "title": "Per ApiKey ",
@@ -1411,7 +2569,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 77
       },
       "id": 468,
       "options": {
@@ -1535,7 +2693,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 28
+        "y": 77
       },
       "id": 519,
       "options": {
@@ -1659,7 +2817,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 38
+        "y": 87
       },
       "id": 530,
       "options": {
@@ -1777,7 +2935,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 38
+        "y": 87
       },
       "id": 531,
       "options": {
@@ -1869,7 +3027,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 97
       },
       "id": 532,
       "options": {
@@ -1961,7 +3119,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 97
       },
       "id": 533,
       "options": {
@@ -1998,7 +3156,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 58
+        "y": 107
       },
       "id": 517,
       "panels": [],
@@ -2070,7 +3228,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 59
+        "y": 108
       },
       "id": 436,
       "options": {
@@ -2167,7 +3325,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 59
+        "y": 108
       },
       "id": 254,
       "options": {
@@ -2212,7 +3370,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 68
+        "y": 117
       },
       "id": 524,
       "panels": [],
@@ -2284,7 +3442,7 @@
         "h": 11,
         "w": 12,
         "x": 0,
-        "y": 69
+        "y": 118
       },
       "id": 525,
       "options": {
@@ -2329,7 +3487,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 80
+        "y": 129
       },
       "id": 527,
       "panels": [],
@@ -2401,7 +3559,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 81
+        "y": 130
       },
       "id": 528,
       "options": {
@@ -2443,7 +3601,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 90
+        "y": 139
       },
       "id": 34,
       "panels": [],
@@ -2597,7 +3755,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 91
+        "y": 140
       },
       "id": 33,
       "interval": "1m",
@@ -2819,7 +3977,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 91
+        "y": 140
       },
       "id": 41,
       "interval": "1m",
@@ -2895,7 +4053,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 101
+        "y": 150
       },
       "id": 108,
       "panels": [
@@ -3404,7 +4562,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 102
+        "y": 151
       },
       "id": 109,
       "panels": [
@@ -3966,7 +5124,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 103
+        "y": 152
       },
       "id": 110,
       "panels": [
@@ -4135,7 +5293,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 104
+        "y": 153
       },
       "id": 111,
       "panels": [
@@ -4303,7 +5461,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 105
+        "y": 154
       },
       "id": 112,
       "panels": [
@@ -4677,7 +5835,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 106
+        "y": 155
       },
       "id": 113,
       "panels": [
@@ -4943,7 +6101,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 107
+        "y": 156
       },
       "id": 114,
       "panels": [
