@@ -1421,13 +1421,13 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Limits that acted on each pod in the last rate interval. Limiting (red): ENFORCE pauses, holds or rejects. Would limit (orange): over a limit in DRY_RUN, which only reports it. A pause at maxConnections shows when it ends; while it runs, see Downstream connections. Details in the panels below. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Limits that acted on each pod in the last rate interval. Limiting (red): ENFORCE pauses, holds or rejects. Would limit (orange): over a limit in DRY_RUN, which only reports it. None reported (grey): no limit reported acting, or no data; it does not mean the pod is fine. A pause at maxConnections shows only when it ends: while it runs, see Downstream connections at maxConnections. Details in the panels below. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "noValue": "No limit active",
+          "noValue": "None reported",
           "unit": "none",
           "mappings": [
             {
@@ -1448,7 +1448,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
               },
               {
@@ -1743,7 +1743,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Kafka requests each Gateway pod received per second. The request-rate limits apply per pod. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Kafka requests each Gateway pod forwarded to Kafka per second. The request-rate limits apply per pod and also count the requests Gateway answers itself, such as SASL authentication, so during a reconnect storm they see more than this panel. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1897,7 +1897,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "max(sum by (pod) (jvm_memory_used_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen|Tenured Gen\"}) / sum by (pod) (jvm_memory_max_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen|Tenured Gen\"}))",
+          "expr": "max(sum by (pod) (jvm_memory_used_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen.*|Tenured Gen\"}) / sum by (pod) (jvm_memory_max_bytes{job=\"$job\", pod=~\"$pod\", area=\"heap\", id=~\".*Old Gen.*|Tenured Gen\"}))",
           "instant": false,
           "legendFormat": "heap (old gen)",
           "range": true,
@@ -2176,7 +2176,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. ENFORCE only: average number of accepted connections held, unread, before Gateway serves them for a connection rate. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. ENFORCE only: average number of accepted connections held, unread, before Gateway serves them for a connection rate, counted when each is served. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2252,7 +2252,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Average number of client connections Gateway did not read, by reason: pending_requests (Gateway is behind), request_rate (over a request-rate limit), client_throttle (honouring a broker throttle). A hold counts when it ends. A connection held for two reasons counts in both. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Client connections Gateway did not read, by reason. request_rate (over a request-rate limit) and client_throttle (honouring a broker throttle): average over the interval, counted when each hold ends; these holds are short and end together each second, so a count at scrape time misses them. pending_requests (Gateway is behind): connections not read at scrape time; these holds last until Kafka answers. A connection held for two reasons counts in both. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2313,11 +2313,23 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval]))",
+          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\", reason!=\"pending_requests\", dry_run!=\"true\"}[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "{{reason}}",
+          "legendFormat": "{{reason}} (avg)",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(gateway_downstream_connections_muted{job=\"$job\", pod=~\"$pod\", reason=\"pending_requests\"})",
+          "instant": false,
+          "legendFormat": "pending_requests (now)",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Connections not read",
@@ -2404,7 +2416,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). 0 unless a per-IP connection rate is set. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). Empty or 0 unless a per-IP connection rate is set. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
