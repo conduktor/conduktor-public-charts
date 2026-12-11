@@ -2176,7 +2176,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. ENFORCE only. Held for the rate: average number of accepted connections held, unread, before Gateway serves them. Held now: connections held, unread, at scrape time, before Gateway serves them or closes them (over maxConnections); short holds are missed. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. ENFORCE only: average number of accepted connections held, unread, before Gateway serves them for a connection rate. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2242,18 +2242,6 @@
           "legendFormat": "held for the rate (avg) {{listener}} {{scope}}",
           "range": true,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (listener, scope) (gateway_downstream_connections_throttled{job=\"$job\", pod=~\"$pod\"})",
-          "instant": false,
-          "legendFormat": "held now {{listener}} {{scope}}",
-          "range": true,
-          "refId": "B"
         }
       ],
       "title": "Connections held",
@@ -2264,7 +2252,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Client connections Gateway is not reading now, by reason: pending_requests (Gateway is behind), request_rate (over a request-rate limit), client_throttle (honouring a broker throttle). A connection held for two reasons counts in both. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Average number of client connections Gateway did not read, by reason: pending_requests (Gateway is behind), request_rate (over a request-rate limit), client_throttle (honouring a broker throttle). A hold counts when it ends. A connection held for two reasons counts in both. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2325,7 +2313,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (reason) (gateway_downstream_connections_muted{job=\"$job\", pod=~\"$pod\"})",
+          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{reason}}",
           "range": true,
