@@ -1421,6 +1421,176 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
+      "description": "Gateway 3.24 or later. Limits that acted on each pod in the last rate interval. Limiting (red): ENFORCE pauses, holds or rejects. Would limit (orange): over a limit in DRY_RUN, which only reports it. A pause at maxConnections shows when it ends; while it runs, see Downstream connections. Details in the panels below. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "No limit active",
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "index": 1,
+                  "text": "would limit"
+                },
+                "2": {
+                  "index": 0,
+                  "text": "limiting"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 4,
+        "y": 28
+      },
+      "id": 649,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_accept_paused_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\"}[$__rate_interval])) > 0) * 0 + 2",
+          "instant": true,
+          "legendFormat": "{{pod}} max connections ({{scope}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (gateway_downstream_connections_throttled{job=\"$job\", pod=~\"$pod\"}) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_throttled_connections\", dry_run!=\"true\"}[$__rate_interval])) > 0) * 0 + 2",
+          "instant": true,
+          "legendFormat": "{{pod}} connection rate ({{scope}})",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_request_rate_limit_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval])) > 0) * 0 + 2",
+          "instant": true,
+          "legendFormat": "{{pod}} request rate ({{scope}})",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod) (rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"client_throttle\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod) (gateway_downstream_connections_muted{job=\"$job\", pod=~\"$pod\", reason=\"client_throttle\"}) > 0) * 0 + 2",
+          "instant": true,
+          "legendFormat": "{{pod}} advisory throttle",
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "instant": true,
+          "legendFormat": "{{pod}} max connections ({{scope}})",
+          "range": false,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "instant": true,
+          "legendFormat": "{{pod}} connection rate ({{scope}})",
+          "range": false,
+          "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod, scope) (rate(gateway_request_rate_limit_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "instant": true,
+          "legendFormat": "{{pod}} request rate ({{scope}})",
+          "range": false,
+          "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pod) (rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"client_throttle\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "instant": true,
+          "legendFormat": "{{pod}} advisory throttle",
+          "range": false,
+          "refId": "H"
+        }
+      ],
+      "title": "Limits active",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "description": "Gateway 3.24 or later. Client connections each Gateway pod accepted per second, per listener. The limits apply per pod. In ENFORCE the connection limits cap this rate; to size a limit, read it in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
@@ -1458,9 +1628,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 10,
-        "x": 4,
-        "y": 28
+        "w": 8,
+        "x": 0,
+        "y": 36
       },
       "id": 636,
       "options": {
@@ -1534,9 +1704,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 10,
-        "x": 14,
-        "y": 28
+        "w": 8,
+        "x": 8,
+        "y": 36
       },
       "id": 637,
       "options": {
@@ -1610,8 +1780,8 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 0,
+        "w": 8,
+        "x": 16,
         "y": 36
       },
       "id": 638,
@@ -1693,7 +1863,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 36
+        "y": 28
       },
       "id": 639,
       "options": {
@@ -1754,7 +1924,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections maxConnections would have refused; they were served. Shutdown is a rolling restart, not load shedding. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections maxConnections would have refused; they were served. Shutdown is a rolling restart, not a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
