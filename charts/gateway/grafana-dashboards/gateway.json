@@ -2170,7 +2170,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. How long a client connection stays unread on average, by reason. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. How long a client connection stays unread on average, by reason. In DRY_RUN, advisory throttles are not held: see Requests and responses over a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2231,7 +2231,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\"}[$__rate_interval])) / sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
+          "expr": "sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_sum{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval])) / sum by (reason) (rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{reason}}",
           "range": true,
@@ -2398,7 +2398,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. DRY_RUN only: requests over a request-rate limit, by scope. Gateway served them without stopping reads. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. DRY_RUN only. Requests over a request-rate limit, by scope, and responses whose advisory throttle would have stopped reads (with enforceAdvisoryThrottle on). Gateway served them without stopping reads. Each request counts under one scope: a request over the per-connection rate is not counted against the Gateway-wide rate. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2461,12 +2461,24 @@
           "editorMode": "code",
           "expr": "sum by (scope) (rate(gateway_request_rate_limit_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "{{scope}}",
+          "legendFormat": "requests over {{scope}} rate",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(gateway_downstream_connections_muted_duration_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"client_throttle\", dry_run=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "responses over the advisory throttle",
+          "range": true,
+          "refId": "B"
         }
       ],
-      "title": "Requests over the limit (/s, dry run)",
+      "title": "Requests and responses over a limit (/s, dry run)",
       "type": "timeseries"
     },
     {
