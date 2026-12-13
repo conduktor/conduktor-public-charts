@@ -1492,7 +1492,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_accept_paused_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\"}[$__rate_interval])) > 0) * 0 + 2",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=~\"max_connections|max_connections_per_ip\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_accept_paused_seconds_count{job=\"$job\", pod=~\"$pod\", reason=\"max_connections\"}[$__rate_interval])) > 0) * 0 + 2",
           "instant": true,
           "legendFormat": "{{pod}} max connections ({{scope}})",
           "range": false,
@@ -1504,7 +1504,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (gateway_downstream_connections_throttled{job=\"$job\", pod=~\"$pod\"}) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_throttled_connections\", dry_run!=\"true\"}[$__rate_interval])) > 0) * 0 + 2",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run!=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (gateway_downstream_connections_throttled{job=\"$job\", pod=~\"$pod\"}) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=~\"max_throttled_connections|max_connection_creation_rate_per_ip\", dry_run!=\"true\"}[$__rate_interval])) > 0) * 0 + 2",
           "instant": true,
           "legendFormat": "{{pod}} connection rate ({{scope}})",
           "range": false,
@@ -1540,7 +1540,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=~\"max_connections|max_connections_per_ip\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
           "instant": true,
           "legendFormat": "{{pod}} max connections ({{scope}})",
           "range": false,
@@ -1552,7 +1552,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
+          "expr": "(sum by (pod, scope) (rate(gateway_downstream_connection_accept_throttle_seconds_count{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval])) > 0 or sum by (pod, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=~\"max_throttled_connections|max_connection_creation_rate_per_ip\", dry_run=\"true\"}[$__rate_interval])) > 0) * 0 + 1",
           "instant": true,
           "legendFormat": "{{pod}} connection rate ({{scope}})",
           "range": false,
@@ -1924,7 +1924,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections maxConnections would have refused; they were served. Shutdown is a rolling restart, not a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections a limit would have refused; they were served. Shutdown is a rolling restart, not a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2416,7 +2416,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). Empty or 0 unless a per-IP connection rate is set. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). Empty or 0 unless a per-IP connection rate is set. An address drops out about 10 s after its last new connection. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
