@@ -1334,7 +1334,7 @@
         "defaults": {
           "color": {
             "mode": "fixed",
-            "fixedColor": "orange"
+            "fixedColor": "purple"
           },
           "mappings": [],
           "unit": "none",
@@ -1924,7 +1924,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, over the limit counts the connections a limit would have refused; they were served. Shutdown is a rolling restart, not a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Connections closed before they were served, by listener, scope and reason. In ENFORCE a full Gateway pauses accepting (see Accept paused) and rejects only connections accepted before the pause. In DRY_RUN, a (dry run) line counts the connections a limit would have refused; they were served. Shutdown is a rolling restart, not a limit. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1987,7 +1987,7 @@
           "editorMode": "code",
           "expr": "sum by (listener, scope, reason) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", scope!=\"shutdown\", dry_run!=\"true\"}[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "rejected {{listener}} {{scope}} {{reason}}",
+          "legendFormat": "{{listener}} {{reason}}",
           "range": true,
           "refId": "A"
         },
@@ -1999,7 +1999,7 @@
           "editorMode": "code",
           "expr": "sum by (listener, scope, reason) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", dry_run=\"true\"}[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "over the limit (dry run) {{listener}} {{scope}} {{reason}}",
+          "legendFormat": "{{listener}} {{reason}} (dry run)",
           "range": true,
           "refId": "B"
         },
@@ -2011,7 +2011,7 @@
           "editorMode": "code",
           "expr": "sum by (listener) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", scope=\"shutdown\"}[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "shutdown {{listener}}",
+          "legendFormat": "{{listener}} shutdown",
           "range": true,
           "refId": "C"
         }
@@ -2024,7 +2024,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. DRY_RUN only: connections over a connection rate limit, which Gateway served at once. In ENFORCE see Accept paused and Connections held before serving. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. DRY_RUN only: connections over a connection rate, Gateway-wide (global) or per client IP (ip), which Gateway served at once. In ENFORCE see Accept paused, Connections held and Connections rejected. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2090,6 +2090,18 @@
           "legendFormat": "{{listener}} {{scope}}",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (listener, scope) (rate(gateway_downstream_connections_rejected_total{job=\"$job\", pod=~\"$pod\", reason=\"max_connection_creation_rate_per_ip\", dry_run=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "legendFormat": "{{listener}} {{scope}}",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Connections over the rate (/s, dry run)",
@@ -2176,7 +2188,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. ENFORCE only: average number of accepted connections held, unread, before Gateway serves them for a connection rate, counted when each is served. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. ENFORCE only: average number of accepted connections held, unread, before Gateway serves them for a connection rate, counted when each is served. A connection held for the per-IP rate and then closed is not counted here: see Connections rejected, reason max_connection_creation_rate_per_ip. Nothing in DRY_RUN. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2416,7 +2428,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). Empty or 0 unless a per-IP connection rate is set. An address drops out about 10 s after its last new connection. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
+      "description": "Gateway 3.24 or later. Client IP addresses tracked for the per-IP connection rate, at most maxTrackedIps (default 100000). Empty or 0 unless a per-IP connection rate is set. An address drops out about 10 s after its last new connection. Each point is the highest value in its interval, so a short rise is not lost between points. Metrics: https://docs.conduktor.io/guide/reference/gateway-metrics",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2477,7 +2489,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "max(gateway_downstream_connections_tracked_ips{job=\"$job\", pod=~\"$pod\"})",
+          "expr": "max(max_over_time(gateway_downstream_connections_tracked_ips{job=\"$job\", pod=~\"$pod\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "tracked IPs",
           "range": true,
