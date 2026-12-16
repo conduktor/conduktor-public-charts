@@ -79,7 +79,7 @@
                         "tag": {
                             "type": "string",
                             "description": "Image tag",
-                            "default": "3.23.1"
+                            "default": "3.24.0"
                         },
                         "pullPolicy": {
                             "type": "string",
