@@ -1,0 +1,16 @@
+# The chart as a user installs it, with the Grafana dashboards on; image, tag and license are set by k3d.sh.
+gateway:
+  image: {pullPolicy: Never}
+  replicas: 2
+  env:
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    GATEWAY_SECURITY_MODE: GATEWAY_MANAGED
+    GATEWAY_ACL_ENABLED: "false"
+    GATEWAY_NETWORK_OVERLOAD_PROTECTION_MODE: ENFORCE
+    GATEWAY_NETWORK_MAX_REQUEST_RATE_PER_CONNECTION: "50"
+    GATEWAY_NETWORK_MAX_REQUEST_RATE: "100"
+metrics:
+  prometheus: {enable: true}
+  grafana:
+    enable: true
+    labels: {grafana_dashboard: "1"}

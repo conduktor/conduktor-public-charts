@@ -1,0 +1,63 @@
+# One Gateway, Kafka, Prometheus and two Grafana versions, for the checks in README.md. The scripts set the limits with
+# the variables below (MODE, MAX_CONNECTIONS, ...); a connection or request rate limit that is not set is off.
+name: overload-dashboard
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # the load writes about 50 MB/s with no volume: cap the log so the container layer does not fill the disk
+      KAFKA_LOG_RETENTION_BYTES: 2147483648
+      KAFKA_LOG_SEGMENT_BYTES: 268435456
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 30000
+  gateway:
+    image: ${GATEWAY_IMAGE:?set GATEWAY_IMAGE to a Gateway 3.24+ image}
+    depends_on: [kafka]
+    cpus: 2.0
+    mem_limit: 2g
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      GATEWAY_SECURITY_MODE: GATEWAY_MANAGED
+      GATEWAY_USER_POOL_SECRET_KEY: local-test-only-user-pool-secret-key-0123456789
+      GATEWAY_LISTENER_DEFAULT_SECURITY_PROTOCOL: PLAINTEXT
+      GATEWAY_LISTENER_DEFAULT_ROUTING: port
+      GATEWAY_LISTENER_DEFAULT_PORTS: 6969-6972
+      GATEWAY_LISTENER_DEFAULT_ADVERTISED_HOST: gateway
+      GATEWAY_ACL_ENABLED: "false"
+      GATEWAY_LICENSE_KEY: ${GATEWAY_LICENSE_KEY:?set GATEWAY_LICENSE_KEY, Gateway does not start without a license}
+      GATEWAY_NETWORK_OVERLOAD_PROTECTION_MODE: ${MODE:-DRY_RUN}
+      GATEWAY_NETWORK_MAX_CONNECTIONS: ${MAX_CONNECTIONS:-2147483647}
+      GATEWAY_NETWORK_MAX_CONNECTION_CREATION_RATE: ${CONNECTION_RATE:-2147483647}
+      GATEWAY_NETWORK_MAX_CONNECTIONS_PER_IP: ${CONNECTIONS_PER_IP:-2147483647}
+      GATEWAY_NETWORK_MAX_CONNECTION_CREATION_RATE_PER_IP: ${CONNECTION_RATE_PER_IP:-2147483647}
+      GATEWAY_NETWORK_MAX_REQUEST_RATE: ${REQUEST_RATE:-2147483647}
+      GATEWAY_NETWORK_MAX_REQUEST_RATE_PER_CONNECTION: ${REQUEST_RATE_PER_CONNECTION:-2147483647}
+      GATEWAY_NETWORK_ENFORCE_ADVISORY_THROTTLE: ${ADVISORY_THROTTLE:-false}
+      GATEWAY_NETWORK_MAX_THROTTLED_CONNECTIONS: ${MAX_THROTTLED:-1024}
+      GATEWAY_NETWORK_MAX_CONNECTION_THROTTLE_MS: ${THROTTLE_MS:-1000}
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    volumes: ["./prometheus/${PROMCFG:-two-pods.yml}:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["19090:9090"]
+  grafana9:
+    image: grafana/grafana:9.3.2
+    environment: {GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Admin}
+    volumes: ["./grafana/provisioning:/etc/grafana/provisioning:ro", "./out/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["13009:3000"]
+  grafana13:
+    image: grafana/grafana:13.3.2
+    environment: {GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Admin}
+    volumes: ["./grafana/provisioning:/etc/grafana/provisioning:ro", "./out/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["13013:3000"]
+  client:
+    image: apache/kafka:4.4.0
+    entrypoint: ["sleep", "infinity"]
